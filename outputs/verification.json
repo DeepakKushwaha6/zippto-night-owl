@@ -1,0 +1,352 @@
+{
+  "all_match": true,
+  "n_checks": 31,
+  "n_failed": 0,
+  "checks": [
+    {
+      "q": "Q1",
+      "field": "delivered_orders",
+      "duckdb": 316981.0,
+      "pandas": 316981.0,
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "net_gmv[Bengaluru]",
+      "duckdb": 32123771.74,
+      "pandas": 32123771.74,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "rank[Bengaluru]",
+      "duckdb": "Bengaluru",
+      "pandas": "Bengaluru",
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "net_gmv[Mumbai]",
+      "duckdb": 29164027.49,
+      "pandas": 29164027.49,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "rank[Mumbai]",
+      "duckdb": "Mumbai",
+      "pandas": "Mumbai",
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "net_gmv[Gurugram]",
+      "duckdb": 17017372.66,
+      "pandas": 17017372.66,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "rank[Gurugram]",
+      "duckdb": "Gurugram",
+      "pandas": "Gurugram",
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "net_gmv[Hyderabad]",
+      "duckdb": 16815852.52,
+      "pandas": 16815852.52,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q2",
+      "field": "rank[Hyderabad]",
+      "duckdb": "Hyderabad",
+      "pandas": "Hyderabad",
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q3",
+      "field": "night_share_pct",
+      "duckdb": 16.8904,
+      "pandas": 16.8904,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q3",
+      "field": "night_orders",
+      "duckdb": 29343.0,
+      "pandas": 29343.0,
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q4",
+      "field": "night_aov",
+      "duckdb": 475.08,
+      "pandas": 475.08,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q4",
+      "field": "day_aov",
+      "duckdb": 575.3,
+      "pandas": 575.3,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q5",
+      "field": "night_on_time_pct",
+      "duckdb": 80.31,
+      "pandas": 80.31,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q5",
+      "field": "day_on_time_pct",
+      "duckdb": 66.58,
+      "pandas": 66.58,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q6",
+      "field": "night_margin_per_order",
+      "duckdb": -21.52,
+      "pandas": -21.52,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q6",
+      "field": "day_margin_per_order",
+      "duckdb": 97.17,
+      "pandas": 97.17,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q6",
+      "field": "night_store_cost",
+      "duckdb": 2060800.0,
+      "pandas": 2060800.0,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q7",
+      "field": "worst_city",
+      "duckdb": "Hyderabad",
+      "pandas": "Hyderabad",
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q7",
+      "field": "worst_margin",
+      "duckdb": -52.14,
+      "pandas": -52.14,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q8",
+      "field": "night_repeat_rate_pct",
+      "duckdb": 85.72,
+      "pandas": 85.72,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q9",
+      "field": "night_refund_rate_pct",
+      "duckdb": 2.719,
+      "pandas": 2.719,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q9",
+      "field": "day_refund_rate_pct",
+      "duckdb": 1.81,
+      "pandas": 1.81,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q10",
+      "field": "duplicate_rows_removed",
+      "duckdb": 3702.0,
+      "pandas": 3702.0,
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q10",
+      "field": "exact_duplicate_rows",
+      "duckdb": 1133.0,
+      "pandas": 1133.0,
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q10",
+      "field": "repeated_order_id_rows",
+      "duckdb": 2569.0,
+      "pandas": 2569.0,
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q10",
+      "field": "refund_dup_rows_removed",
+      "duckdb": 123.0,
+      "pandas": 123.0,
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q11",
+      "field": "utc_stamped_raw_rows",
+      "duckdb": 102224.0,
+      "pandas": 102224.0,
+      "diff": 0,
+      "match": true
+    },
+    {
+      "q": "Q12",
+      "field": "free_delivery_per_user",
+      "duckdb": 0.7467,
+      "pandas": 0.7467,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q12",
+      "field": "control_per_user",
+      "duckdb": 0.6501,
+      "pandas": 0.6501,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "q": "Q12",
+      "field": "lift_pct",
+      "duckdb": 14.85,
+      "pandas": 14.85,
+      "diff": 0.0,
+      "match": true
+    }
+  ],
+  "pandas_answers": {
+    "Q1": {
+      "delivered_orders": 316981
+    },
+    "Q2": {
+      "ranking": [
+        {
+          "city": "Bengaluru",
+          "net_gmv": 32123771.74
+        },
+        {
+          "city": "Mumbai",
+          "net_gmv": 29164027.49
+        },
+        {
+          "city": "Gurugram",
+          "net_gmv": 17017372.66
+        },
+        {
+          "city": "Hyderabad",
+          "net_gmv": 16815852.52
+        }
+      ]
+    },
+    "Q3": {
+      "night_share_pct": 16.8904,
+      "night_orders": 29343,
+      "total_orders": 173726
+    },
+    "Q4": {
+      "night_aov": 475.08,
+      "day_aov": 575.3,
+      "night_orders": 29343,
+      "day_orders": 144383
+    },
+    "Q5": {
+      "night_on_time_pct": 80.31,
+      "day_on_time_pct": 66.58
+    },
+    "Q6": {
+      "night_margin_per_order": -21.52,
+      "day_margin_per_order": 97.17,
+      "night_store_cost": 2060800.0,
+      "night_orders": 29343,
+      "day_orders": 144383
+    },
+    "Q7": {
+      "worst_city": "Hyderabad",
+      "worst_margin_per_night_order": -52.14,
+      "by_city": [
+        {
+          "city": "Hyderabad",
+          "margin_per_night_order": -52.14
+        },
+        {
+          "city": "Gurugram",
+          "margin_per_night_order": -50.65
+        },
+        {
+          "city": "Mumbai",
+          "margin_per_night_order": -9.41
+        },
+        {
+          "city": "Bengaluru",
+          "margin_per_night_order": -1.77
+        }
+      ]
+    },
+    "Q8": {
+      "night_repeat_rate_pct": 85.72,
+      "customers": 8968,
+      "repeat_customers": 7687
+    },
+    "Q9": {
+      "night_refund_rate_pct": 2.719,
+      "day_refund_rate_pct": 1.81
+    },
+    "Q10": {
+      "duplicate_rows_removed": 3702,
+      "exact_duplicate_rows": 1133,
+      "repeated_order_id_rows": 2569,
+      "refund_dup_rows_removed": 123
+    },
+    "Q11": {
+      "utc_stamped_raw_rows": 102224
+    },
+    "Q12": {
+      "free_delivery_per_user": 0.7467,
+      "control_per_user": 0.6501,
+      "lift_pct": 14.85,
+      "free_delivery_night_orders": 15754,
+      "control_night_orders": 13589,
+      "free_delivery_assigned": 21098,
+      "control_assigned": 20902
+    }
+  },
+  "notes": "Independent pandas pipeline: raw concat -> UTC/IST parse -> city map -> drop_duplicates -> order_id dedup -> drop test -> DELIVERED only; refunds linked to base order; store calendar = night_enabled stores x nights between launch and last raw timestamp date."
+}

@@ -1,0 +1,5 @@
+rule,rows_kept,rows_removed,note
+A. no de-duplication,340249,0,double counting: every repeated row stays
+B. byte-identical copies only,339116,1133,1133 exact copies removed; repeated order_ids remain - NOT safe
+"C. byte-identical, then order_id after normalising (CHOSEN)",336547,3702,1133 byte copies + 2569 repeated order_id rows
+"D. normalise first, then value-identical + order_id (pandas route)",336547,3702,2155 value-identical rows + 1547 repeated order_id rows; same final count as C

@@ -1,0 +1,457 @@
+{
+  "design": {
+    "treatment": "free_delivery",
+    "control": "control",
+    "assigned_treatment": 21098,
+    "assigned_control": 20902,
+    "assigned_total": 42000,
+    "denominator": "all assigned users (intention to treat)"
+  },
+  "srm": {
+    "n_treatment": 21098,
+    "n_control": 20902,
+    "expected_share": 0.5,
+    "observed_share": 0.5023333333333333,
+    "p_value": 0.341349404644516,
+    "method": "exact binomial test on the 50/50 assignment",
+    "pass_at_5pct": true
+  },
+  "balance": {
+    "city": {
+      "test": "chi-square on city x group",
+      "p_value": 0.4924894781041237,
+      "table": {
+        "Bengaluru": {
+          "control": 7119,
+          "free_delivery": 7255
+        },
+        "Gurugram": {
+          "control": 3798,
+          "free_delivery": 3729
+        },
+        "Hyderabad": {
+          "control": 3731,
+          "free_delivery": 3727
+        },
+        "Mumbai": {
+          "control": 6254,
+          "free_delivery": 6387
+        }
+      }
+    },
+    "signup_date": {
+      "test": "Welch two-sample t-test",
+      "p_value": 0.008847049710760842,
+      "mean_treatment_date": "2026-01-17 00:00:00",
+      "mean_control_date": "2026-01-14 00:00:00",
+      "effect_days": 2.9516297401860356
+    },
+    "pre_night_orders": {
+      "test": "not applicable",
+      "p_value": null,
+      "note": "pre-launch night orders are identically zero for every assigned user (night delivery did not exist before 2026-09-28), so there is nothing to balance on this variable"
+    },
+    "pre_orders": {
+      "test": "Welch two-sample t-test",
+      "p_value": 0.8256813902954211,
+      "mean_treatment": 3.40757417764717,
+      "mean_control": 3.4141230504257964,
+      "effect": -0.006548872778626258,
+      "smd": -0.002149467801319628
+    },
+    "pre_gmv": {
+      "test": "Welch two-sample t-test",
+      "p_value": 0.5337231001392787,
+      "mean_treatment": 1961.7794449710875,
+      "mean_control": 1972.910631996938,
+      "effect": -11.131187025850522,
+      "smd": -0.006073728251828265
+    },
+    "pre_day_orders": {
+      "test": "Welch two-sample t-test",
+      "p_value": 0.8256813902954211,
+      "mean_treatment": 3.40757417764717,
+      "mean_control": 3.4141230504257964,
+      "effect": -0.006548872778626258,
+      "smd": -0.002149467801319628
+    },
+    "pre_aov": {
+      "test": "Welch two-sample t-test",
+      "p_value": 0.13352842743276186,
+      "mean_treatment": 575.6639635771767,
+      "mean_control": 578.4924629099229,
+      "effect": -2.828499332746219,
+      "smd": -0.015762475195415748,
+      "n_treatment": 18317,
+      "n_control": 17927
+    }
+  },
+  "metrics": {
+    "night_conversion": {
+      "rate_treatment": 0.21528106929566784,
+      "rate_control": 0.2117500717634676,
+      "effect": 0.0035309975322002363,
+      "ci_low": -0.004307049686671501,
+      "ci_high": 0.011369044751071974,
+      "p_value": 0.3772794577213896,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "z": 0.8829200723548178,
+      "method": "two-proportion z-test, Wald CI",
+      "unit": "share of assigned users with >=1 night order"
+    },
+    "any_order_conversion": {
+      "rate_treatment": 0.894966347521092,
+      "rate_control": 0.8945555449239307,
+      "effect": 0.0004108025971613083,
+      "ci_low": -0.005458706712384585,
+      "ci_high": 0.006280311906707202,
+      "p_value": 0.8908904988649937,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "z": 0.13717749532130488,
+      "method": "two-proportion z-test, Wald CI",
+      "unit": "share of assigned users with >=1 order since launch"
+    },
+    "night_orders_per_user": {
+      "mean_treatment": 0.74670584889563,
+      "mean_control": 0.6501291742416994,
+      "effect": 0.0965766746539306,
+      "ci_low": 0.06696001601422705,
+      "ci_high": 0.12619333329363416,
+      "p_value": 1.6609750493178342e-10,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41543.08308187059,
+      "method": "Welch two-sample t-test",
+      "bootstrap_ci_low": 0.06684747880541148,
+      "bootstrap_ci_high": 0.12635735654433614,
+      "bootstrap_p_value": 0.0,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "lift_pct": 14.854997818945158,
+      "unit": "night orders per assigned user"
+    },
+    "aov_user_level": {
+      "mean_treatment": 563.1214046760496,
+      "mean_control": 560.7463727832558,
+      "effect": 2.3750318927937997,
+      "ci_low": -1.0100180783271617,
+      "ci_high": 5.7600818639147615,
+      "p_value": 0.16907707893665497,
+      "n_treatment": 18882,
+      "n_control": 18698,
+      "df": 37572.442040484966,
+      "method": "Welch two-sample t-test",
+      "bootstrap_ci_low": -0.828754910162823,
+      "bootstrap_ci_high": 5.5028306597161745,
+      "bootstrap_p_value": 0.169,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "unit": "INR per order (user-level AOV, ordering users)"
+    },
+    "aov_per_order_clustered": {
+      "bootstrap_ci_low": -2.025384095378951,
+      "bootstrap_ci_high": 2.8982242416543524,
+      "bootstrap_p_value": 0.711,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "aov_treatment": 558.5881880959098,
+      "aov_control": 558.1476982644152,
+      "effect": 0.440489831494574,
+      "unit": "INR per order (clustered by user)",
+      "method": "user-clustered bootstrap ratio"
+    },
+    "margin_per_user": {
+      "mean_treatment": 364.3706256043227,
+      "mean_control": 371.8356554683762,
+      "effect": -7.46502986405352,
+      "ci_low": -13.77210549527846,
+      "ci_high": -1.1579542328285806,
+      "p_value": 0.020352544308028533,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41997.73253954053,
+      "method": "Welch two-sample t-test",
+      "bootstrap_ci_low": -13.774630725004373,
+      "bootstrap_ci_high": -1.2010764135592156,
+      "bootstrap_p_value": 0.013,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "lift_pct": -2.0076153952074143,
+      "unit": "INR variable margin per assigned user (incl. lost delivery fees)"
+    },
+    "margin_per_user_incl_store_cost": {
+      "mean_treatment": 315.4063634846353,
+      "mean_control": 322.6656239977594,
+      "effect": -7.259260513124104,
+      "ci_low": -13.572739240104397,
+      "ci_high": -0.9457817861438107,
+      "p_value": 0.024224048994764217,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41997.55787949351,
+      "method": "Welch two-sample t-test",
+      "bootstrap_ci_low": -13.56241656693901,
+      "bootstrap_ci_high": -0.9714473257991462,
+      "bootstrap_p_value": 0.02,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "unit": "INR margin per assigned user incl. allocated store cost",
+      "allocation_rule": "city night store cost / assigned users in that city; the same rule for both groups"
+    },
+    "night_margin_per_user": {
+      "mean_treatment": 27.821053189875816,
+      "mean_control": 40.298439871782605,
+      "effect": -12.47738668190679,
+      "ci_low": -14.15544819264367,
+      "ci_high": -10.79932517116991,
+      "p_value": 5.502783936402812e-48,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 38995.736824117135,
+      "method": "Welch two-sample t-test",
+      "bootstrap_ci_low": -14.170214451194552,
+      "bootstrap_ci_high": -10.827661313219242,
+      "bootstrap_p_value": 0.0,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "unit": "INR night variable margin per assigned user"
+    },
+    "total_orders_per_user": {
+      "mean_treatment": 4.200635131292065,
+      "mean_control": 4.071428571428571,
+      "effect": 0.12920655986349416,
+      "ci_low": 0.06352837967175258,
+      "ci_high": 0.19488474005523576,
+      "p_value": 0.00011548372926808859,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41930.56759605272,
+      "method": "Welch two-sample t-test",
+      "bootstrap_ci_low": 0.061787895603059376,
+      "bootstrap_ci_high": 0.1926109176536346,
+      "bootstrap_p_value": 0.0,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "unit": "total orders per assigned user (shift check)"
+    },
+    "day_orders_per_user": {
+      "mean_treatment": 3.4539292823964356,
+      "mean_control": 3.421299397186872,
+      "effect": 0.03262988520956345,
+      "ci_low": -0.02597754694935544,
+      "ci_high": 0.09123731736848234,
+      "p_value": 0.2751700305902763,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41982.62407371967,
+      "method": "Welch two-sample t-test",
+      "bootstrap_ci_low": -0.028481596456354674,
+      "bootstrap_ci_high": 0.08970184795135529,
+      "bootstrap_p_value": 0.291,
+      "bootstrap_reps": 2000,
+      "seed": 42,
+      "unit": "day orders per assigned user (shift check)"
+    },
+    "delivery_fees_per_user": {
+      "mean_treatment": 51.80893923594653,
+      "mean_control": 67.57272031384556,
+      "effect": -15.763781077899033,
+      "ci_low": -16.770951882915107,
+      "ci_high": -14.75661027288296,
+      "p_value": 2.6914493390321626e-204,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 39980.119219431996,
+      "method": "Welch two-sample t-test",
+      "unit": "INR delivery fees collected per assigned user"
+    }
+  },
+  "cuped": {
+    "night_orders_per_user": {
+      "mean_treatment": 0.7467194675223192,
+      "mean_control": 0.6501154279118798,
+      "effect": 0.0966040396104394,
+      "ci_low": 0.06698838743797386,
+      "ci_high": 0.12621969178290493,
+      "p_value": 1.6391025435462868e-10,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41543.19121288397,
+      "method": "CUPED (pre-launch covariate) + Welch t-test",
+      "theta": 0.004178575066869777,
+      "covariate_mean": 3.410833333333333,
+      "covariate": "pre-launch total orders"
+    },
+    "margin_per_user": {
+      "mean_treatment": 364.97020167637726,
+      "mean_control": 371.2304571156727,
+      "effect": -6.260255439295463,
+      "ci_low": -11.587509575606724,
+      "ci_high": -0.933001302984203,
+      "p_value": 0.02126720672458141,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41992.766042479925,
+      "method": "CUPED (pre-launch covariate) + Welch t-test",
+      "theta": 0.554938158782969,
+      "covariate_mean": 332.47865848095233,
+      "covariate": "pre-launch margin"
+    }
+  },
+  "difference_in_differences": {
+    "total_orders_per_user": {
+      "mean_treatment": 0.7930609536448953,
+      "mean_control": 0.6573055210027748,
+      "effect": 0.13575543264212042,
+      "ci_low": 0.07780737625148686,
+      "ci_high": 0.19370348903275397,
+      "p_value": 4.408021185758997e-06,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41980.26968106576,
+      "method": "difference-in-differences on user-level (post - pre) total orders"
+    },
+    "day_orders_per_user": {
+      "mean_treatment": 0.04635510474926533,
+      "mean_control": 0.007176346761075495,
+      "effect": 0.03917875798818984,
+      "ci_low": -0.010897633749046863,
+      "ci_high": 0.08925514972542653,
+      "p_value": 0.12516505201197392,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41990.07594733429,
+      "method": "difference-in-differences on user-level (post - pre) day orders"
+    },
+    "margin_per_user": {
+      "mean_treatment": 32.97240475874491,
+      "mean_control": 38.266427987752365,
+      "effect": -5.294023229007458,
+      "ci_low": -11.270986253718306,
+      "ci_high": 0.6829397957033905,
+      "p_value": 0.08255974547454963,
+      "n_treatment": 21098,
+      "n_control": 20902,
+      "df": 41955.48964659407,
+      "method": "difference-in-differences on user-level (post - pre) margin"
+    },
+    "night_orders_per_user": {
+      "method": "not applicable",
+      "note": "pre-launch night orders are identically zero for all users, so a night-orders DiD collapses to the simple post-launch difference"
+    }
+  },
+  "novelty": {
+    "weekly": [
+      {
+        "week_index": 8,
+        "per_user_treatment": 0.10839890036970329,
+        "per_user_control": 0.07937039517749497,
+        "effect": 0.029028505192208315,
+        "lift_pct": 36.57346687929706,
+        "ci_low": 0.022236390904423992,
+        "ci_high": 0.035820619479992634,
+        "p_value": 5.607615646672936e-17
+      },
+      {
+        "week_index": 9,
+        "per_user_treatment": 0.10034126457484122,
+        "per_user_control": 0.07889197206008994,
+        "effect": 0.021449292514751278,
+        "lift_pct": 27.188181451990978,
+        "ci_low": 0.014908988922082637,
+        "ci_high": 0.02798959610741992,
+        "p_value": 1.307087471580762e-10
+      },
+      {
+        "week_index": 10,
+        "per_user_treatment": 0.09536448952507347,
+        "per_user_control": 0.08511147258635537,
+        "effect": 0.010253016938718093,
+        "lift_pct": 12.046574483028982,
+        "ci_low": 0.003651841609529553,
+        "ci_high": 0.01685419226790663,
+        "p_value": 0.002333477508851661
+      },
+      {
+        "week_index": 11,
+        "per_user_treatment": 0.09043511233292255,
+        "per_user_control": 0.07903549899531145,
+        "effect": 0.011399613337611095,
+        "lift_pct": 14.423409078858782,
+        "ci_low": 0.005113977438739534,
+        "ci_high": 0.017685249236482656,
+        "p_value": 0.00037884475040407734
+      },
+      {
+        "week_index": 12,
+        "per_user_treatment": 0.08830220874016495,
+        "per_user_control": 0.08013587216534303,
+        "effect": 0.008166336574821922,
+        "lift_pct": 10.1906129604136,
+        "ci_low": 0.001853485489126918,
+        "ci_high": 0.014479187660516927,
+        "p_value": 0.011232530703895932
+      },
+      {
+        "week_index": 13,
+        "per_user_treatment": 0.09166745663096028,
+        "per_user_control": 0.08147545689407712,
+        "effect": 0.010191999736883159,
+        "lift_pct": 12.50928822667832,
+        "ci_low": 0.0038111110114219587,
+        "ci_high": 0.016572888462344358,
+        "p_value": 0.0017452125101610975
+      },
+      {
+        "week_index": 14,
+        "per_user_treatment": 0.08797042373684709,
+        "per_user_control": 0.08185819538800115,
+        "effect": 0.006112228348845936,
+        "lift_pct": 7.4668496170413645,
+        "ci_low": -0.00030565917353204703,
+        "ci_high": 0.012530115871223917,
+        "p_value": 0.0619543304070757
+      },
+      {
+        "week_index": 15,
+        "per_user_treatment": 0.08422599298511707,
+        "per_user_control": 0.08425031097502632,
+        "effect": -2.4317989909247717e-05,
+        "lift_pct": -0.028863976438563074,
+        "ci_low": -0.006316741809527704,
+        "ci_high": 0.006268105829709209,
+        "p_value": 0.9939562896733345
+      }
+    ],
+    "trend_test": {
+      "model": "user-week panel OLS: night_orders ~ treat * week, cluster-robust SE by user",
+      "interaction_effect_per_week": -0.003374659660388577,
+      "p_value": 5.367675313747305e-14,
+      "reading": "negative interaction = lift fades over weeks (novelty); positive = lift grows"
+    },
+    "weeks": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "significant_at_5pct": {
+    "night_conversion": false,
+    "any_order_conversion": false,
+    "night_orders_per_user": true,
+    "aov_user_level": false,
+    "margin_per_user": true,
+    "margin_per_user_incl_store_cost": true,
+    "night_margin_per_user": true,
+    "total_orders_per_user": true,
+    "day_orders_per_user": false,
+    "delivery_fees_per_user": true
+  }
+}

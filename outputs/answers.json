@@ -1,0 +1,218 @@
+{
+  "generated_at": "2026-12-21T19:49:16",
+  "night_definition": "00:00 to before 04:00 IST",
+  "since_launch_definition": "created_at >= 2026-09-28 00:00 IST",
+  "answers": {
+    "Q1": {
+      "question": "How many delivered orders are there after cleaning (all 16 weeks)?",
+      "value": 316981,
+      "unit": "orders",
+      "definition": "Delivered orders only, after cleaning: exact duplicates and repeated order_ids removed (after city/timezone normalisation), test rows removed, CANCELLED excluded, timestamps in IST. All 16 weeks (2026-08-03 to 2026-11-23 IST).",
+      "denominator": "All cleaned delivered order rows, 16 weeks.",
+      "query": "CREATE OR REPLACE TABLE answer_q1 AS\nSELECT COUNT(*) AS delivered_orders\nFROM orders_clean;"
+    },
+    "Q2": {
+      "question": "What is the net GMV (GMV minus refunds) by city since launch? Rank the cities.",
+      "value": [
+        {
+          "rank": 1,
+          "city": "Bengaluru",
+          "net_gmv": 32123771.74,
+          "gmv_gross": 32768928.7,
+          "refund_gmv": -645156.96,
+          "n_orders": 58749
+        },
+        {
+          "rank": 2,
+          "city": "Mumbai",
+          "net_gmv": 29164027.49,
+          "gmv_gross": 29750190.0,
+          "refund_gmv": -586162.51,
+          "n_orders": 53326
+        },
+        {
+          "rank": 3,
+          "city": "Gurugram",
+          "net_gmv": 17017372.66,
+          "gmv_gross": 17351666.92,
+          "refund_gmv": -334294.26,
+          "n_orders": 31009
+        },
+        {
+          "rank": 4,
+          "city": "Hyderabad",
+          "net_gmv": 16815852.52,
+          "gmv_gross": 17133019.82,
+          "refund_gmv": -317167.3,
+          "n_orders": 30642
+        }
+      ],
+      "unit": "INR",
+      "definition": "Net GMV = sum(GMV) + sum(refund GMV) where refund GMV is negative; refunds are linked to their base order's city. Since launch = created_at >= 2026-09-28 00:00 IST, delivered only.",
+      "denominator": "Delivered orders since launch, by canonical city; refunds assigned to the base order's city.",
+      "query": "CREATE OR REPLACE TABLE answer_q2 AS\nSELECT\n    city,\n    SUM(gmv)                    AS gmv_gross,\n    SUM(refund_gmv)             AS refund_gmv,          -- negative\n    SUM(gmv) + SUM(refund_gmv)  AS net_gmv,\n    SUM(n_orders)               AS n_orders\nFROM agg_city_nd\nWHERE since_launch\nGROUP BY city\nORDER BY net_gmv DESC;",
+      "top_city": "Bengaluru"
+    },
+    "Q3": {
+      "question": "What share of orders since launch are night orders (%)?",
+      "value": 16.8904,
+      "unit": "%",
+      "definition": "Night = order placed 00:00-04:00 IST. Share = night orders / all orders, since launch.",
+      "denominator": "All delivered orders since launch.",
+      "query": "CREATE OR REPLACE TABLE answer_q3 AS\nSELECT\n    100.0 * SUM(n_orders) FILTER (WHERE is_night)\n        / SUM(n_orders)                          AS night_share_pct,\n    SUM(n_orders) FILTER (WHERE is_night)        AS night_orders,\n    SUM(n_orders)                                AS total_orders_since_launch\nFROM agg_nd\nWHERE since_launch;",
+      "night_orders": 29343,
+      "total_orders": 173726
+    },
+    "Q4": {
+      "question": "What is the average order value (GMV) of night orders and of day orders since launch?",
+      "value": {
+        "night_aov": 475.08,
+        "day_aov": 575.3,
+        "night_orders": 29343,
+        "day_orders": 144383
+      },
+      "unit": "INR",
+      "definition": "AOV = mean(GMV) per order. Night = 00:04 IST, day = 04:00-24:00 IST, since launch.",
+      "denominator": "Delivered night orders since launch; delivered day orders since launch.",
+      "query": "CREATE OR REPLACE TABLE answer_q4 AS\nSELECT\n    is_night,\n    COUNT(*)          AS n_orders,\n    SUM(gmv)          AS gmv,\n    AVG(gmv)          AS aov\nFROM fact_orders\nWHERE since_launch\nGROUP BY is_night;"
+    },
+    "Q5": {
+      "question": "What is the on-time % (delivered within the promised minutes) for night and for day orders since launch?",
+      "value": {
+        "night_on_time_pct": 80.31,
+        "day_on_time_pct": 66.58,
+        "night_n_on_time": 23566,
+        "day_n_on_time": 96136,
+        "night_orders": 29343,
+        "day_orders": 144383
+      },
+      "unit": "%",
+      "definition": "On-time = delivered_minutes <= promised_minutes. Since launch.",
+      "denominator": "Delivered night orders since launch; delivered day orders since launch.",
+      "query": "CREATE OR REPLACE TABLE answer_q5 AS\nSELECT\n    is_night,\n    COUNT(*)                          AS n_orders,\n    SUM(on_time::INT)                 AS n_on_time,\n    100.0 * SUM(on_time::INT) / COUNT(*) AS on_time_pct\nFROM fact_orders\nWHERE since_launch\nGROUP BY is_night;"
+    },
+    "Q6": {
+      "question": "What is the contribution margin per order for night and for day orders since launch (incl. night store cost)?",
+      "value": {
+        "night_margin_per_order": -21.52,
+        "day_margin_per_order": 97.17,
+        "night_store_cost": 2060800.0,
+        "night_orders": 29343,
+        "day_orders": 144383,
+        "night_contribution": -631513.43,
+        "day_contribution": 14030313.76
+      },
+      "unit": "INR per order",
+      "definition": "Order margin = 22% x (GMV - discount) + delivery fee - rider cost (by IST hour) - INR 7 packaging. Night additionally absorbs the fixed night store cost: INR 2,300 x every night-enabled store x every night since launch, including store-nights with no orders (built from a store x date calendar, not from orders). Day has no store cost. Margin per order = contribution / n orders, since launch.",
+      "denominator": "Delivered night orders since launch (denominator includes the full fixed store cost); delivered day orders since launch.",
+      "query": "CREATE OR REPLACE TABLE answer_q6 AS\nSELECT\n    is_night,\n    n_orders,\n    order_margin,\n    night_store_cost,\n    contribution_margin,\n    contribution_margin / n_orders AS margin_per_order\nFROM (\n    SELECT is_night,\n           SUM(n_orders)  AS n_orders,\n           SUM(order_margin) AS order_margin,\n           CASE WHEN is_night\n                THEN (SELECT cost_inr FROM night_store_cost_totals WHERE scope = 'ALL')\n                ELSE 0 END AS night_store_cost,\n           SUM(order_margin)\n             - CASE WHEN is_night\n                    THEN (SELECT cost_inr FROM night_store_cost_totals WHERE scope = 'ALL')\n                    ELSE 0 END AS contribution_margin\n    FROM agg_nd\n    WHERE since_launch\n    GROUP BY is_night\n) t;"
+    },
+    "Q7": {
+      "question": "Which city has the most negative contribution margin per night order?",
+      "value": {
+        "worst_city": "Hyderabad",
+        "worst_margin_per_night_order": -52.14,
+        "by_city": [
+          {
+            "rank": 1,
+            "city": "Hyderabad",
+            "margin_per_night_order": -52.14,
+            "n_orders": 5061,
+            "order_margin": 251303.83,
+            "night_store_cost": 515200.0
+          },
+          {
+            "rank": 2,
+            "city": "Gurugram",
+            "margin_per_night_order": -50.65,
+            "n_orders": 5239,
+            "order_margin": 249820.05,
+            "night_store_cost": 515200.0
+          },
+          {
+            "rank": 3,
+            "city": "Mumbai",
+            "margin_per_night_order": -9.41,
+            "n_orders": 8973,
+            "order_margin": 430778.42,
+            "night_store_cost": 515200.0
+          },
+          {
+            "rank": 4,
+            "city": "Bengaluru",
+            "margin_per_night_order": -1.77,
+            "n_orders": 10070,
+            "order_margin": 497384.28,
+            "night_store_cost": 515200.0
+          }
+        ]
+      },
+      "unit": "INR per night order",
+      "definition": "Per city: (sum of night order margins - that city's night store cost) / night orders, since launch. Lowest (most negative) wins.",
+      "denominator": "Delivered night orders since launch, by city.",
+      "query": "CREATE OR REPLACE TABLE answer_q7 AS\nWITH city_night AS (\n    SELECT\n        a.city,\n        a.n_orders,\n        a.order_margin,\n        COALESCE(n.cost_inr, 0)                 AS night_store_cost,\n        (a.order_margin - COALESCE(n.cost_inr, 0)) / a.n_orders\n                                                AS margin_per_night_order\n    FROM agg_city_nd a\n    LEFT JOIN night_store_cost_totals n\n           ON n.scope = 'CITY' AND n.city = a.city\n    WHERE a.since_launch AND a.is_night\n)\nSELECT *,\n       row_number() OVER (ORDER BY margin_per_night_order ASC) AS rank_worst\nFROM city_night;"
+    },
+    "Q8": {
+      "question": "What is the night repeat rate: of customers with at least one night order since launch, what % placed 2 or more?",
+      "value": 85.72,
+      "unit": "%",
+      "definition": "Customers with >= 1 night order since launch; repeat = placed >= 2 night orders since launch.",
+      "denominator": "Distinct customers with at least one night order since launch.",
+      "query": "CREATE OR REPLACE TABLE answer_q8 AS\nWITH night_customers AS (\n    SELECT customer_id, COUNT(*) AS n_night_orders\n    FROM fact_orders\n    WHERE since_launch AND is_night\n    GROUP BY 1\n)\nSELECT\n    COUNT(*)                                        AS customers_with_night_order,\n    COUNT(*) FILTER (WHERE n_night_orders >= 2)     AS customers_with_2plus,\n    100.0 * COUNT(*) FILTER (WHERE n_night_orders >= 2) / COUNT(*)\n                                                    AS night_repeat_rate_pct\nFROM night_customers;",
+      "customers": 8968,
+      "repeat_customers": 7687
+    },
+    "Q9": {
+      "question": "What is the refund rate (refunded GMV as % of GMV) for night and for day orders since launch?",
+      "value": {
+        "night_refund_rate_pct": 2.719,
+        "day_refund_rate_pct": 1.81,
+        "night_gmv": 13940154.26,
+        "day_gmv": 83063651.18,
+        "night_refunded": -378998.28,
+        "day_refunded": -1503782.75
+      },
+      "unit": "%",
+      "definition": "Refund rate = -sum(refund GMV) / sum(GMV) x 100. Refunds are attributed to the base order's night/day flag and city. Since launch.",
+      "denominator": "GMV of delivered night orders since launch; GMV of delivered day orders since launch.",
+      "query": "CREATE OR REPLACE TABLE answer_q9 AS\nSELECT\n    is_night,\n    SUM(gmv)                                    AS gmv,\n    -SUM(refund_gmv)                            AS refunded_gmv,   -- positive\n    100.0 * -SUM(refund_gmv) / SUM(gmv)         AS refund_rate_pct\nFROM agg_nd\nWHERE since_launch\nGROUP BY is_night;"
+    },
+    "Q10": {
+      "question": "How many duplicate order rows did you remove?",
+      "value": 3702,
+      "unit": "rows",
+      "definition": "Rows removed as duplicates: exact full-row copies, plus further rows sharing an order_id after city/timezone normalisation. Refund rows deduplicated the same way.",
+      "denominator": "All raw rows in orders_part1/2/3.csv.gz (gzip of the three supplied CSV parts).",
+      "query": "CREATE OR REPLACE TABLE answer_q10 AS\nSELECT\n    (SELECT -rows_delta FROM dq_steps WHERE step_no = 1)\n      + (SELECT -rows_delta FROM dq_steps WHERE step_no = 3)   AS duplicate_rows_removed,\n    (SELECT -rows_delta FROM dq_steps WHERE step_no = 1)       AS exact_duplicate_rows,\n    (SELECT -rows_delta FROM dq_steps WHERE step_no = 3)       AS repeated_order_id_rows,\n    (SELECT COUNT(*) FROM raw_orders WHERE status = 'REFUNDED')\n      - (SELECT COUNT(DISTINCT order_id) FROM raw_orders\n         WHERE status = 'REFUNDED')                            AS refund_dup_rows_removed,\n    (SELECT COUNT(*) FROM raw_orders WHERE status = 'REFUNDED') AS refund_rows_raw,\n    (SELECT COUNT(DISTINCT order_id) FROM raw_orders\n      WHERE status = 'REFUNDED')                               AS refund_rows_distinct;",
+      "exact_duplicate_rows": 1133,
+      "repeated_order_id_rows": 2569,
+      "refund_dup_rows_removed": 123,
+      "refund_rows_raw": 10128,
+      "refund_rows_distinct": 10005
+    },
+    "Q11": {
+      "question": "How many raw rows have timestamps stamped in UTC?",
+      "value": 102224,
+      "unit": "rows",
+      "definition": "Raw rows whose created_at ends in Z (source_system = legacy_pos), i.e. stamped in UTC before conversion to IST (+5:30).",
+      "denominator": "All raw rows before any cleaning.",
+      "query": "CREATE OR REPLACE TABLE answer_q11 AS\nSELECT\n    COUNT(*) AS utc_stamped_raw_rows\nFROM raw_orders\nWHERE source_system = 'legacy_pos';"
+    },
+    "Q12": {
+      "question": "Experiment: night orders per assigned user, free-delivery vs control, and % lift.",
+      "value": {
+        "free_delivery_per_user": 0.7467,
+        "control_per_user": 0.6501,
+        "lift_pct": 14.85,
+        "free_delivery_night_orders": 15754,
+        "control_night_orders": 13589,
+        "free_delivery_assigned": 21098,
+        "control_assigned": 20902
+      },
+      "unit": "night orders per assigned user",
+      "definition": "Intention to treat: denominator = ALL assigned users in each group (including zero-order users), numerator = night orders since launch (00:00-04:00 IST). Lift = (free_delivery per user - control per user) / control per user x 100.",
+      "denominator": "All users assigned to each group (free_delivery, control).",
+      "query": "CREATE OR REPLACE TABLE answer_q12 AS\nWITH assigned AS (\n    SELECT experiment_group, COUNT(*) AS n_assigned\n    FROM dim_experiment\n    GROUP BY 1\n),\nnight_orders AS (\n    SELECT e.experiment_group,\n           COUNT(f.order_id) AS n_night_orders\n    FROM dim_experiment e\n    LEFT JOIN fact_orders f\n           ON f.customer_id = e.customer_id\n          AND f.since_launch AND f.is_night\n    GROUP BY 1\n)\nSELECT\n    a.experiment_group,\n    a.n_assigned,\n    o.n_night_orders,\n    o.n_night_orders::DOUBLE / a.n_assigned AS night_orders_per_user,\n    100.0 * (o.n_night_orders::DOUBLE / a.n_assigned\n             - MAX(CASE WHEN a.experiment_group = 'control'\n                        THEN o.n_night_orders::DOUBLE / a.n_assigned END)\n               OVER ())\n        / MAX(CASE WHEN a.experiment_group = 'control'\n                   THEN o.n_night_orders::DOUBLE / a.n_assigned END) OVER ()\n        AS lift_vs_control_pct\nFROM assigned a\nJOIN night_orders o USING (experiment_group)\nORDER BY a.experiment_group;"
+    }
+  }
+}

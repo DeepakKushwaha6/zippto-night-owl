@@ -1,0 +1,8 @@
+step_no,step,rows_before,rows_after,rows_delta,note
+0,raw rows loaded (3 order parts),0,340249,340249,orders_part1+2+3.csv
+1,exact duplicate rows removed,340249,339116,-1133,all columns identical
+2,normalised: city spelling + UTC->IST (+5:30) for legacy_pos,339116,339116,0,row count unchanged by design
+3,de-duplicated on business key order_id,339116,336547,-2569,after normalisation every repeated id had identical columns
+4,test rows removed (is_test / T-prefix / C_TEST_QA),336547,335647,-900,test orders are not business orders
+5,CANCELLED rows removed (kept: DELIVERED + refund rows),335647,326986,-8661,cancelled orders are excluded; refunds stay as separate rows
+6,"delivered orders (analysis base, all 16 weeks)",326986,316981,-10005,refund rows are not orders; see refunds_clean

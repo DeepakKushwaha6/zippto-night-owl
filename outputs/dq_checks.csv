@@ -1,0 +1,16 @@
+check_name,value,expected
+unique order_id in orders_clean,316981,316981
+no test rows in orders_clean,0,0
+only four canonical cities,4,4
+orders with city not in stores,0,0
+orders with city not matching rider,0,0
+orders with city not matching customer,0,0
+unassigned customers in orders_clean,0,0
+delivered rows with null delivered_minutes,0,0
+night-hour orders at non-night-enabled stores,0,0
+orders placed before customer signup date,0,0
+orphan refunds (no base delivered order),0,0
+refund rows whose base is not DELIVERED,0,0
+unparseable timestamps,0,0
+discount greater than GMV (non-test),0,0
+negative GMV in orders_clean,0,0

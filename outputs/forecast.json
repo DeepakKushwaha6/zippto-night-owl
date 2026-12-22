@@ -1,0 +1,372 @@
+{
+  "by_city": {
+    "Bengaluru": {
+      "history": [
+        {
+          "week_index": 8,
+          "n_night_orders": 1387
+        },
+        {
+          "week_index": 9,
+          "n_night_orders": 1302
+        },
+        {
+          "week_index": 10,
+          "n_night_orders": 1316
+        },
+        {
+          "week_index": 11,
+          "n_night_orders": 1221
+        },
+        {
+          "week_index": 12,
+          "n_night_orders": 1230
+        },
+        {
+          "week_index": 13,
+          "n_night_orders": 1217
+        },
+        {
+          "week_index": 14,
+          "n_night_orders": 1174
+        },
+        {
+          "week_index": 15,
+          "n_night_orders": 1223
+        }
+      ],
+      "forecast": [
+        {
+          "week_index": 16,
+          "point": 1147.5,
+          "lo": 1031.5,
+          "hi": 1263.6
+        },
+        {
+          "week_index": 17,
+          "point": 1122.8,
+          "lo": 998.5,
+          "hi": 1247.2
+        },
+        {
+          "week_index": 18,
+          "point": 1098.1,
+          "lo": 964.5,
+          "hi": 1231.7
+        },
+        {
+          "week_index": 19,
+          "point": 1073.4,
+          "lo": 929.7,
+          "hi": 1217.1
+        }
+      ],
+      "slope_per_week": -24.714285714285715,
+      "residual_sd": 37.41227835121209,
+      "model": "OLS linear trend on weekly night orders, classical 95% PI"
+    },
+    "Gurugram": {
+      "history": [
+        {
+          "week_index": 8,
+          "n_night_orders": 642
+        },
+        {
+          "week_index": 9,
+          "n_night_orders": 687
+        },
+        {
+          "week_index": 10,
+          "n_night_orders": 686
+        },
+        {
+          "week_index": 11,
+          "n_night_orders": 657
+        },
+        {
+          "week_index": 12,
+          "n_night_orders": 632
+        },
+        {
+          "week_index": 13,
+          "n_night_orders": 654
+        },
+        {
+          "week_index": 14,
+          "n_night_orders": 662
+        },
+        {
+          "week_index": 15,
+          "n_night_orders": 619
+        }
+      ],
+      "forecast": [
+        {
+          "week_index": 16,
+          "point": 633.1,
+          "lo": 563.2,
+          "hi": 703.0
+        },
+        {
+          "week_index": 17,
+          "point": 628.2,
+          "lo": 553.3,
+          "hi": 703.1
+        },
+        {
+          "week_index": 18,
+          "point": 623.4,
+          "lo": 542.9,
+          "hi": 703.9
+        },
+        {
+          "week_index": 19,
+          "point": 618.5,
+          "lo": 532.0,
+          "hi": 705.1
+        }
+      ],
+      "slope_per_week": -4.845238095238095,
+      "residual_sd": 22.534673459726637,
+      "model": "OLS linear trend on weekly night orders, classical 95% PI"
+    },
+    "Hyderabad": {
+      "history": [
+        {
+          "week_index": 8,
+          "n_night_orders": 697
+        },
+        {
+          "week_index": 9,
+          "n_night_orders": 649
+        },
+        {
+          "week_index": 10,
+          "n_night_orders": 656
+        },
+        {
+          "week_index": 11,
+          "n_night_orders": 608
+        },
+        {
+          "week_index": 12,
+          "n_night_orders": 614
+        },
+        {
+          "week_index": 13,
+          "n_night_orders": 629
+        },
+        {
+          "week_index": 14,
+          "n_night_orders": 623
+        },
+        {
+          "week_index": 15,
+          "n_night_orders": 585
+        }
+      ],
+      "forecast": [
+        {
+          "week_index": 16,
+          "point": 579.6,
+          "lo": 516.8,
+          "hi": 642.5
+        },
+        {
+          "week_index": 17,
+          "point": 567.9,
+          "lo": 500.5,
+          "hi": 635.2
+        },
+        {
+          "week_index": 18,
+          "point": 556.1,
+          "lo": 483.7,
+          "hi": 628.5
+        },
+        {
+          "week_index": 19,
+          "point": 544.3,
+          "lo": 466.5,
+          "hi": 622.2
+        }
+      ],
+      "slope_per_week": -11.773809523809524,
+      "residual_sd": 20.263786214477097,
+      "model": "OLS linear trend on weekly night orders, classical 95% PI"
+    },
+    "Mumbai": {
+      "history": [
+        {
+          "week_index": 8,
+          "n_night_orders": 1220
+        },
+        {
+          "week_index": 9,
+          "n_night_orders": 1128
+        },
+        {
+          "week_index": 10,
+          "n_night_orders": 1133
+        },
+        {
+          "week_index": 11,
+          "n_night_orders": 1074
+        },
+        {
+          "week_index": 12,
+          "n_night_orders": 1062
+        },
+        {
+          "week_index": 13,
+          "n_night_orders": 1137
+        },
+        {
+          "week_index": 14,
+          "n_night_orders": 1108
+        },
+        {
+          "week_index": 15,
+          "n_night_orders": 1111
+        }
+      ],
+      "forecast": [
+        {
+          "week_index": 16,
+          "point": 1075.4,
+          "lo": 938.0,
+          "hi": 1212.8
+        },
+        {
+          "week_index": 17,
+          "point": 1065.1,
+          "lo": 917.9,
+          "hi": 1212.4
+        },
+        {
+          "week_index": 18,
+          "point": 1054.8,
+          "lo": 896.6,
+          "hi": 1213.1
+        },
+        {
+          "week_index": 19,
+          "point": 1044.6,
+          "lo": 874.4,
+          "hi": 1214.7
+        }
+      ],
+      "slope_per_week": -10.273809523809524,
+      "residual_sd": 44.29583537699713,
+      "model": "OLS linear trend on weekly night orders, classical 95% PI"
+    }
+  },
+  "backtest": {
+    "train_weeks": "8-13",
+    "test_weeks": "14-15",
+    "wmape_model": 0.04243423477765495,
+    "wmape_naive": 0.027726952850105558,
+    "coverage": 1.0,
+    "rows": [
+      {
+        "city": "Bengaluru",
+        "week_index": 14,
+        "actual": 1174.0,
+        "model": 1162.7333333333331,
+        "naive": 1217.0,
+        "model_err": -11.266666666666879,
+        "naive_err": 43.0,
+        "model_abs_err": 11.266666666666879,
+        "naive_abs_err": 43.0,
+        "model_covered": true
+      },
+      {
+        "city": "Bengaluru",
+        "week_index": 15,
+        "actual": 1223.0,
+        "model": 1129.5619047619048,
+        "naive": 1217.0,
+        "model_err": -93.43809523809523,
+        "naive_err": -6.0,
+        "model_abs_err": 93.43809523809523,
+        "naive_abs_err": 6.0,
+        "model_covered": true
+      },
+      {
+        "city": "Gurugram",
+        "week_index": 14,
+        "actual": 662.0,
+        "model": 646.2666666666667,
+        "naive": 654.0,
+        "model_err": -15.733333333333348,
+        "naive_err": -8.0,
+        "model_abs_err": 15.733333333333348,
+        "naive_abs_err": 8.0,
+        "model_covered": true
+      },
+      {
+        "city": "Gurugram",
+        "week_index": 15,
+        "actual": 619.0,
+        "model": 642.4380952380952,
+        "naive": 654.0,
+        "model_err": 23.43809523809523,
+        "naive_err": 35.0,
+        "model_abs_err": 23.43809523809523,
+        "naive_abs_err": 35.0,
+        "model_covered": true
+      },
+      {
+        "city": "Hyderabad",
+        "week_index": 14,
+        "actual": 623.0,
+        "model": 592.8666666666666,
+        "naive": 629.0,
+        "model_err": -30.13333333333344,
+        "naive_err": 6.0,
+        "model_abs_err": 30.13333333333344,
+        "naive_abs_err": 6.0,
+        "model_covered": true
+      },
+      {
+        "city": "Hyderabad",
+        "week_index": 15,
+        "actual": 585.0,
+        "model": 578.7809523809524,
+        "naive": 629.0,
+        "model_err": -6.219047619047615,
+        "naive_err": 44.0,
+        "model_abs_err": 6.219047619047615,
+        "naive_abs_err": 44.0,
+        "model_covered": true
+      },
+      {
+        "city": "Mumbai",
+        "week_index": 14,
+        "actual": 1108.0,
+        "model": 1058.4666666666667,
+        "naive": 1137.0,
+        "model_err": -49.5333333333333,
+        "naive_err": 29.0,
+        "model_abs_err": 49.5333333333333,
+        "naive_abs_err": 29.0,
+        "model_covered": true
+      },
+      {
+        "city": "Mumbai",
+        "week_index": 15,
+        "actual": 1111.0,
+        "model": 1039.2666666666667,
+        "naive": 1137.0,
+        "model_err": -71.73333333333335,
+        "naive_err": 26.0,
+        "model_abs_err": 71.73333333333335,
+        "naive_abs_err": 26.0,
+        "model_covered": true
+      }
+    ],
+    "naive_definition": "last observed training value carried forward",
+    "beats_naive": false
+  },
+  "limits": "only 8 since-launch weeks; linear trend extrapolated4 weeks; intervals assume homoscedastic normal residuals"
+}
