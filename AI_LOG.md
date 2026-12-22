@@ -164,3 +164,55 @@ tests, not in the pipeline; fixed and all 31 tests pass.
 ## Found in a later AI review
 - The night store-cost calendar ended at the latest raw timestamp (a refund on 23 Nov), giving 57 nights instead of 56. Fixed to end at the last delivered order; night margin per order moved from -22.78 to -21.52.
 - README and SUBMISSION called the +14.85% lift "night conversion". It is night orders per user; night conversion was not significant (p = 0.38).
+
+## Verification run (2026-12-22)
+
+Clean clone check run on `2026-12-22` (IST) inside a Python 3.13.13 virtual environment (`.venv`) with `pip install -r requirements.txt` and `python run_all.py --with-tests`:
+
+```text
+=== 1/8  DuckDB pipeline (sql/01..08) ===
+fact_orders rows            : 316,981
+store-nights (stores x nights): 896
+dq_checks passed            : 15
+
+=== 4/8  independent pandas recomputation (src/verify_pandas.py) ===
+verification: 31 checks, 0 failed
+
+=== 6/8  charts + ANSWERS.md (src/charts.py, src/build_md.py) ===
+ANSWERS.md written (194 lines)
+
+=== 7/8  PDF report (report/Zippto_Report.pdf) ===
+report/Zippto_Report.pdf written
+
+=== 8/8  dashboard data check (outputs/*.parquet) ===
+  agg_dashboard.parquet                 178.4 KB
+  ask_questions.parquet                   2.7 KB
+  bonus_weekly_night_city.parquet         2.0 KB
+  exp_user_level.parquet               1738.0 KB
+  exp_user_week.parquet                1974.7 KB
+  exp_weekly_group.parquet                2.4 KB
+  fact_orders_min.parquet             10172.6 KB
+  night_store_cost.parquet                1.7 KB
+
+=== tests (pytest) ===
+...............................                                          [100%]
+31 passed in 5.89s
+
+ALL DONE in 153.7s
+```
+
+Additional Step 1 checks verified in the same session:
+- `outputs/answers.json` vs `ANSWERS.md`: Q1–Q12 match (`night_margin_per_order = -21.52`, `store-nights = 896` = 16 stores x 56 nights).
+- Repo hygiene: `.streamlit/secrets.toml` absent (only `.streamlit/secrets.toml.example` present); no API keys or tokens in repo files.
+- `report/Zippto_Report.pdf` present (9 pages); page 1 is `Zippto - Night Owl: CFO memo (data through 22 Nov 2026)`.
+
+## My own checks (write these yourself)
+
+1. **A number I recomputed by hand:**
+   - What I checked and tool/method used:
+   - My number vs pipeline number:
+2. **Something I disagreed with:**
+   - What it was and why:
+3. **Something I changed:**
+   - What I changed and its effect:
+
