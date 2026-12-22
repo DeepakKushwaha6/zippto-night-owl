@@ -332,6 +332,50 @@ with tab_ans:
             st.code(a["query"], language="sql")
 
 # ------------------------------------------------------------------ ask the data
+ASK_TABLES = {
+    **{f"answer_q{i}": f"answer_q{i}.csv" for i in range(1, 13)},
+    "agg_dashboard": "agg_dashboard.parquet",
+    "agg_city_nd": "agg_city_nd.csv",
+    "exp_weekly_group": "exp_weekly_group.parquet",
+    "night_store_cost_totals": "night_store_cost_totals.csv",
+}
+
+
+@st.cache_resource(show_spinner=False)
+def ask_connection():
+    """In-memory, read-only query engine built from the committed output files.
+
+    Uses DuckDB when it is installed, otherwise Python's built-in sqlite3, so
+    the tab works on Streamlit Cloud without the (git-ignored) .duckdb file.
+    """
+    frames = {}
+    for name, fname in ASK_TABLES.items():
+        f = OUT / fname
+        frames[name] = pd.read_parquet(f) if fname.endswith(".parquet") else pd.read_csv(f)
+    try:
+        import duckdb
+
+        con = duckdb.connect(":memory:")
+        for name, df in frames.items():
+            con.register(name, df)
+        return "duckdb", con
+    except Exception:
+        import sqlite3
+
+        con = sqlite3.connect(":memory:", check_same_thread=False)
+        for name, df in frames.items():
+            df.to_sql(name, con, index=False)
+        return "sqlite", con
+
+
+def run_ask_sql(sql: str) -> pd.DataFrame:
+    kind, con = ask_connection()
+    if kind == "duckdb":
+        return con.execute(sql).df()
+    sql = re.sub(r"(\w+)::DOUBLE", r"CAST(\1 AS REAL)", sql)
+    return pd.read_sql_query(sql, con)
+
+
 with tab_ask:
     st.subheader("Ask the data")
     st.caption("Safe, parameterised questions - fixed read-only SQL, no API key needed.")
@@ -349,11 +393,7 @@ with tab_ask:
         sql = sql.replace("?", f"'{band_sel}'", 2)
     st.code(sql, language="sql")
     try:
-        import duckdb
-
-        con = duckdb.connect(str(OUT / "zippto.duckdb"), read_only=True)
-        res = con.execute(sql).df()
-        con.close()
+        res = run_ask_sql(sql)
         st.dataframe(res, width='stretch', hide_index=True, height=400)
     except Exception as e:
         st.error(f"Query failed: {e}")
@@ -410,11 +450,7 @@ with tab_ask:
                     st.warning("Generated SQL was not a single read-only SELECT - "
                                "refusing to run it.")
                 else:
-                    import duckdb
-
-                    con = duckdb.connect(str(OUT / "zippto.duckdb"), read_only=True)
-                    st.dataframe(con.execute(gen_sql).df(),
+                    st.dataframe(run_ask_sql(gen_sql),
                                  width='stretch', hide_index=True)
-                    con.close()
             except Exception as e:
                 st.error(f"LLM call failed: {e}")
