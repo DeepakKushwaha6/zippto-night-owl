@@ -11,6 +11,9 @@ import json
 import pathlib
 import re
 import sys
+import time
+import urllib.error
+import urllib.request
 
 import pandas as pd
 import streamlit as st
@@ -340,6 +343,195 @@ ASK_TABLES = {
     "night_store_cost_totals": "night_store_cost_totals.csv",
 }
 
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_DEFAULT_MODEL = "openai/gpt-4o-mini"
+OPENROUTER_REFERER = "https://github.com/DeepakKushwaha6/zippto-night-owl"
+LLM_SESSION_LIMIT = 20
+LLM_COOLDOWN_SEC = 2.0
+
+_BANNED_SQL_RE = re.compile(
+    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|DETACH|COPY|PRAGMA|CREATE|"
+    r"INSTALL|LOAD|EXPORT|IMPORT|CALL|GRANT|TRUNCATE|REPLACE|"
+    r"READ_CSV|READ_PARQUET|READ_JSON|PARQUET_SCAN|GLOB)\b",
+    re.I,
+)
+_CLAUSE_STOP_RE = re.compile(
+    r"^(WHERE|GROUP|HAVING|ORDER|LIMIT|OFFSET|UNION|INTERSECT|EXCEPT|"
+    r"ON|USING|INNER|LEFT|RIGHT|FULL|CROSS|NATURAL|JOIN|SET|VALUES|WINDOW)$",
+    re.I,
+)
+
+
+def _extract_cte_names(sql_no_strings: str) -> set[str]:
+    """Collect CTE names declared in a leading WITH clause at depth 0."""
+    m = re.match(r"^\s*WITH(?:\s+RECURSIVE)?\b", sql_no_strings, re.I)
+    if not m:
+        return set()
+    ctes: set[str] = set()
+    pos = m.end()
+    n = len(sql_no_strings)
+    while pos < n:
+        while pos < n and sql_no_strings[pos].isspace():
+            pos += 1
+        ident = re.match(r"([a-zA-Z_][a-zA-Z0-9_]*)", sql_no_strings[pos:])
+        if not ident:
+            break
+        name = ident.group(1).lower()
+        pos += ident.end()
+        while pos < n and sql_no_strings[pos].isspace():
+            pos += 1
+        if pos < n and sql_no_strings[pos] == "(":
+            depth = 1
+            pos += 1
+            while pos < n and depth > 0:
+                if sql_no_strings[pos] == "(":
+                    depth += 1
+                elif sql_no_strings[pos] == ")":
+                    depth -= 1
+                pos += 1
+            while pos < n and sql_no_strings[pos].isspace():
+                pos += 1
+        as_m = re.match(r"AS\b", sql_no_strings[pos:], re.I)
+        if not as_m:
+            break
+        ctes.add(name)
+        pos += as_m.end()
+        while pos < n and sql_no_strings[pos].isspace():
+            pos += 1
+        if pos < n and re.match(r"(?:NOT\s+)?MATERIALIZED\b", sql_no_strings[pos:], re.I):
+            mm = re.match(r"(?:NOT\s+)?MATERIALIZED\b", sql_no_strings[pos:], re.I)
+            pos += mm.end()
+            while pos < n and sql_no_strings[pos].isspace():
+                pos += 1
+        if pos >= n or sql_no_strings[pos] != "(":
+            break
+        depth = 1
+        pos += 1
+        while pos < n and depth > 0:
+            if sql_no_strings[pos] == "(":
+                depth += 1
+            elif sql_no_strings[pos] == ")":
+                depth -= 1
+            pos += 1
+        while pos < n and sql_no_strings[pos].isspace():
+            pos += 1
+        if pos < n and sql_no_strings[pos] == ",":
+            pos += 1
+            continue
+        break
+    return ctes
+
+
+def _extract_table_refs(sql_no_strings: str) -> tuple[bool, list[str], str]:
+    """Extract table names after FROM and JOIN (excluding EXTRACT/TRIM/SUBSTRING)."""
+    cleaned = re.sub(
+        r"\b(?:EXTRACT|TRIM|SUBSTRING)\s*\([^()]*\)",
+        " ",
+        sql_no_strings,
+        flags=re.I,
+    )
+    refs: list[str] = []
+    for m in re.finditer(r"\b(?:FROM|JOIN)\s+", cleaned, re.I):
+        rest = cleaned[m.end():]
+        if rest.lstrip().startswith("("):
+            continue
+        seg = rest
+        # scan comma-separated table items until a clause boundary or ')'
+        pos = 0
+        while pos < len(seg):
+            while pos < len(seg) and seg[pos].isspace():
+                pos += 1
+            if pos >= len(seg) or seg[pos] == ")":
+                break
+            if seg[pos] == "(":
+                break
+            tok_m = re.match(
+                r'([a-zA-Z_"`\[][a-zA-Z0-9_."`\[\]]*)', seg[pos:]
+            )
+            if not tok_m:
+                break
+            raw_tok = tok_m.group(1)
+            if _CLAUSE_STOP_RE.match(raw_tok):
+                break
+            after = seg[pos + tok_m.end():].lstrip()
+            if after.startswith("("):
+                return False, refs, f"Table function or call not allowed: {raw_tok}"
+            if "." in raw_tok:
+                return False, refs, f"Schema-qualified table not allowed: {raw_tok}"
+            refs.append(raw_tok.strip('"`[]').lower())
+            pos += tok_m.end()
+            # skip optional alias: [AS] alias
+            alias_m = re.match(
+                r"\s+(?:AS\s+)?([a-zA-Z_][a-zA-Z0-9_]*)\b", seg[pos:], re.I
+            )
+            if alias_m and not _CLAUSE_STOP_RE.match(alias_m.group(1)):
+                pos += alias_m.end()
+            while pos < len(seg) and seg[pos].isspace():
+                pos += 1
+            if pos < len(seg) and seg[pos] == ",":
+                pos += 1
+                continue
+            break
+    return True, refs, ""
+
+
+def validate_ask_sql(
+    raw_sql: str, allowed_tables: set[str] | frozenset[str] | dict = ASK_TABLES
+) -> tuple[bool, str, str]:
+    """Validate LLM-generated SQL and enforce LIMIT 500 when missing.
+
+    Returns (is_valid, validated_sql, error_reason).
+    """
+    sql = (raw_sql or "").strip()
+    if sql.startswith("```"):
+        sql = re.sub(r"^```(?:sql)?\s*", "", sql, flags=re.I)
+        sql = re.sub(r"\s*```$", "", sql).strip()
+    if not sql:
+        return False, sql, "Empty SQL statement."
+    if ";" in sql:
+        return False, sql, "Semicolons and multiple statements are not allowed."
+    if "--" in sql or "/*" in sql or "*/" in sql:
+        return False, sql, "SQL comments are not allowed."
+    if not re.match(r"^(SELECT|WITH)\b", sql, re.I):
+        return False, sql, "Only a single SELECT or WITH query is allowed."
+    if _BANNED_SQL_RE.search(sql):
+        return False, sql, "Disallowed SQL keyword detected."
+
+    sql_no_strings = re.sub(r"'(?:[^']|'')*'", "''", sql)
+    allowed_set = {t.lower() for t in allowed_tables}
+    cte_names = _extract_cte_names(sql_no_strings)
+    ok_refs, refs, ref_err = _extract_table_refs(sql_no_strings)
+    if not ok_refs:
+        return False, sql, ref_err
+    bad_tables = [t for t in refs if t not in allowed_set and t not in cte_names]
+    if bad_tables:
+        return False, sql, f"Unknown or disallowed table(s): {', '.join(bad_tables)}"
+
+    if not re.search(r"\bLIMIT\s+\d+(?:\s+OFFSET\s+\d+)?\s*$", sql, re.I):
+        sql = f"{sql}\nLIMIT 500"
+    return True, sql, ""
+
+
+@st.cache_resource(show_spinner=False)
+def ask_frames() -> dict[str, pd.DataFrame]:
+    frames = {}
+    for name, fname in ASK_TABLES.items():
+        f = OUT / fname
+        frames[name] = pd.read_parquet(f) if fname.endswith(".parquet") else pd.read_csv(f)
+    return frames
+
+
+def build_ask_schema_prompt(frames: dict[str, pd.DataFrame]) -> str:
+    """Build the system prompt listing the exact loaded tables and columns."""
+    schema_lines = [f"- {name}({', '.join(df.columns)})" for name, df in frames.items()]
+    return (
+        "Translate the user question into exactly one read-only SQL SELECT "
+        "statement (or WITH ... SELECT) over ONLY these tables and columns:\n"
+        + "\n".join(schema_lines)
+        + "\nRules: output only raw SQL with no explanation, no markdown, no "
+        "code fences, no comments, and no trailing semicolon."
+    )
+
 
 @st.cache_resource(show_spinner=False)
 def ask_connection():
@@ -348,10 +540,7 @@ def ask_connection():
     Uses DuckDB when it is installed, otherwise Python's built-in sqlite3, so
     the tab works on Streamlit Cloud without the (git-ignored) .duckdb file.
     """
-    frames = {}
-    for name, fname in ASK_TABLES.items():
-        f = OUT / fname
-        frames[name] = pd.read_parquet(f) if fname.endswith(".parquet") else pd.read_csv(f)
+    frames = ask_frames()
     try:
         import duckdb
 
@@ -374,6 +563,35 @@ def run_ask_sql(sql: str) -> pd.DataFrame:
         return con.execute(sql).df()
     sql = re.sub(r"(\w+)::DOUBLE", r"CAST(\1 AS REAL)", sql)
     return pd.read_sql_query(sql, con)
+
+
+def _call_openrouter(question: str, api_key: str, model: str, system_prompt: str) -> str:
+    """Call OpenRouter chat completions and return raw SQL content."""
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": question},
+        ],
+        "temperature": 0,
+        "max_tokens": 300,
+    }
+    req = urllib.request.Request(
+        OPENROUTER_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": OPENROUTER_REFERER,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    choices = data.get("choices") or []
+    content = (choices[0].get("message", {}).get("content") or "").strip() if choices else ""
+    if not content:
+        raise ValueError("empty response")
+    return content
 
 
 with tab_ask:
@@ -401,56 +619,67 @@ with tab_ask:
     st.divider()
     st.subheader("Optional LLM mode")
     try:
-        key = st.secrets["OPENAI_API_KEY"]
+        key = str(st.secrets["OPENROUTER_API_KEY"]).strip()
         have_key = bool(key)
     except Exception:
+        key = ""
         have_key = False
     if not have_key:
-        st.caption("No API key found in Streamlit secrets (`OPENAI_API_KEY`). "
+        st.caption("No API key found in Streamlit secrets (`OPENROUTER_API_KEY`). "
                    "The safe questions above work without any key.")
     else:
+        try:
+            model_name = str(st.secrets["OPENROUTER_MODEL"]).strip() or OPENROUTER_DEFAULT_MODEL
+        except Exception:
+            model_name = OPENROUTER_DEFAULT_MODEL
+        st.session_state.setdefault("llm_ask_count", 0)
+        st.session_state.setdefault("llm_last_ts", 0.0)
+        st.caption(
+            f"OpenRouter model: `{model_name}` | "
+            f"Session questions used: {st.session_state['llm_ask_count']}/{LLM_SESSION_LIMIT}"
+        )
         free = st.text_area("Or ask in free text (read-only SELECT only):",
                             placeholder="which city has the most night orders?")
         if st.button("Run question") and free.strip():
-            import urllib.request
+            now = time.time()
+            if st.session_state["llm_ask_count"] >= LLM_SESSION_LIMIT:
+                st.warning(f"Session limit reached ({LLM_SESSION_LIMIT} questions per session).")
+            elif now - st.session_state["llm_last_ts"] < LLM_COOLDOWN_SEC:
+                st.warning("Please wait a couple of seconds before asking another question.")
+            else:
+                st.session_state["llm_ask_count"] += 1
+                st.session_state["llm_last_ts"] = now
+                system_prompt = build_ask_schema_prompt(ask_frames())
+                try:
+                    raw_gen = _call_openrouter(free.strip(), key, model_name, system_prompt)
+                except urllib.error.HTTPError as e:
+                    st.error(f"OpenRouter request failed (HTTP {e.code}).")
+                    raw_gen = ""
+                except urllib.error.URLError as e:
+                    if isinstance(e.reason, TimeoutError) or "timed out" in str(e.reason).lower():
+                        st.error("OpenRouter request timed out after 30 seconds.")
+                    else:
+                        st.error("OpenRouter network error: could not reach service.")
+                    raw_gen = ""
+                except TimeoutError:
+                    st.error("OpenRouter request timed out after 30 seconds.")
+                    raw_gen = ""
+                except ValueError:
+                    st.error("OpenRouter returned an empty response. Try rephrasing your question.")
+                    raw_gen = ""
+                except Exception:
+                    st.error("OpenRouter request failed due to an unexpected error.")
+                    raw_gen = ""
 
-            allowed = ("SELECT", "WITH")
-            banned = re.compile(
-                r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|DETACH|COPY|INSTALL|"
-                r"PRAGMA|CREATE|GRANT|EXPORT|IMPORT|CALL|LOAD)\b", re.I)
-            payload = {
-                "model": "gpt-4o-mini",
-                "messages": [
-                    {"role": "system",
-                     "content": "Translate the user question into one single "
-                                "read-only DuckDB SELECT statement over tables: "
-                                "fact_orders (columns: order_id, city, store_id, "
-                                "hour_band, is_night, since_launch, week_index, "
-                                "experiment_group, gmv, discount, delivery_fee, "
-                                "net_revenue, rider_cost, packaging, order_margin, "
-                                "on_time, refund_gmv), agg_dashboard, answer_q1..q12, "
-                                "night_store_cost_totals. Output only SQL."},
-                    {"role": "user", "content": free},
-                ],
-                "temperature": 0,
-            }
-            req = urllib.request.Request(
-                "https://api.openai.com/v1/chat/completions",
-                data=json.dumps(payload).encode(),
-                headers={"Authorization": f"Bearer {key}",
-                         "Content-Type": "application/json"})
-            try:
-                out = json.loads(urllib.request.urlopen(req, timeout=30).read())
-                gen_sql = out["choices"][0]["message"]["content"].strip()
-                gen_sql = re.sub(r"^```(sql)?|```$", "", gen_sql, flags=re.M).strip()
-                ok = (gen_sql.upper().startswith(allowed)
-                      and ";" not in gen_sql and not banned.search(gen_sql))
-                st.code(gen_sql, language="sql")
-                if not ok:
-                    st.warning("Generated SQL was not a single read-only SELECT - "
-                               "refusing to run it.")
-                else:
-                    st.dataframe(run_ask_sql(gen_sql),
-                                 width='stretch', hide_index=True)
-            except Exception as e:
-                st.error(f"LLM call failed: {e}")
+                if raw_gen:
+                    ok, validated_sql, reason = validate_ask_sql(raw_gen)
+                    st.code(validated_sql if ok else raw_gen, language="sql")
+                    if not ok:
+                        st.warning(f"Refused to run generated SQL: {reason}")
+                    else:
+                        try:
+                            st.dataframe(run_ask_sql(validated_sql),
+                                         width='stretch', hide_index=True)
+                            st.caption(f"Model used: `{model_name}`")
+                        except Exception as e:
+                            st.error(f"Query failed: {e}")
